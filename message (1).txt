@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Niki's Café – Berlin-Mitte</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500;600&family=Dancing+Script:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --pink: #D4187A; --pink-light: #E8429A; --pink-dark: #A8125F;
+  --blush: #FDE8F0; --black: #1A1A1A; --white: #FFFFFF;
+  --cream: #FBF6F0; --cream-dark: #F0E8DC; --gold: #DDA154;
+  --gray-mid: #6B6B6B; --gray-light: #F4F4F4; --nav-h: 80px;
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-script: 'Dancing Script', cursive;
+  --shadow-pink: 0 4px 24px rgba(212,24,122,0.18), 0 1px 4px rgba(212,24,122,0.10);
+  --shadow-card: 0 8px 40px rgba(26,26,26,0.08), 0 2px 8px rgba(26,26,26,0.04);
+  --shadow-float: 0 20px 60px rgba(26,26,26,0.14), 0 4px 16px rgba(26,26,26,0.06);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: var(--font-body); color: var(--black); background: var(--white); overflow-x: hidden; }
+img { max-width: 100%; display: block; }
+a { text-decoration: none; color: inherit; }
+button { cursor: pointer; border: none; background: none; font-family: inherit; }
+
+/* Pages */
+.page { display: none; }
+.page.active { display: block; }
+
+/* Nav */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; height: var(--nav-h);
+  z-index: 1000; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 40px; transition: background 0.35s, box-shadow 0.35s;
+}
+.nav.on-hero { background: transparent; }
+.nav.scrolled { background: rgba(255,255,255,0.96); backdrop-filter: blur(12px); box-shadow: 0 2px 20px rgba(26,26,26,0.10); }
+.nav__logo img { height: 52px; object-fit: contain; }
+.nav.on-hero .nav__logo img { filter: brightness(10); }
+.nav__links { display: flex; align-items: center; gap: 32px; }
+.nav__links a { font-size: 0.92rem; font-weight: 500; letter-spacing: 0.02em; transition: color 0.2s; }
+.nav.on-hero .nav__links a { color: rgba(255,255,255,0.85); }
+.nav.scrolled .nav__links a { color: var(--black); }
+.nav__links a:hover, .nav__links a.active { color: var(--pink); }
+.nav.on-hero .nav__links a:hover, .nav.on-hero .nav__links a.active { color: var(--gold); }
+.nav__reserve {
+  background: var(--pink); color: var(--white); padding: 10px 22px;
+  border-radius: 50px; font-size: 0.88rem; font-weight: 600; letter-spacing: 0.03em;
+  transition: background 0.2s, transform 0.2s; white-space: nowrap;
+}
+.nav__reserve:hover { background: var(--pink-light); transform: translateY(-1px); }
+.nav.on-hero .nav__reserve { background: transparent; border: 2px solid rgba(255,255,255,0.6); color: var(--white); }
+.nav.on-hero .nav__reserve:hover { background: rgba(255,255,255,0.15); }
+.hamburger { display: none; flex-direction: column; gap: 5px; width: 28px; cursor: pointer; padding: 4px; }
+.hamburger span { display: block; height: 2px; border-radius: 2px; transition: all 0.3s; }
+.nav.scrolled .hamburger span { background: var(--black); }
+.nav.on-hero .hamburger span { background: var(--white); }
+.hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.hamburger.open span:nth-child(2) { opacity: 0; }
+.hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+.nav__mobile {
+  position: fixed; top: var(--nav-h); left: 0; right: 0; z-index: 999;
+  background: var(--white); box-shadow: 0 8px 30px rgba(26,26,26,0.12);
+  max-height: 0; overflow: hidden; transition: max-height 0.4s ease;
+}
+.nav__mobile.open { max-height: 400px; }
+.nav__mobile a { display: block; padding: 14px 30px; font-size: 1rem; font-weight: 500; border-bottom: 1px solid var(--gray-light); color: var(--black); }
+.nav__mobile a:hover { color: var(--pink); }
+.nav__mobile .mobile-reserve { background: var(--pink); color: var(--white); margin: 16px 30px; border-radius: 8px; text-align: center; border: none; display: block; }
+
+/* Animations */
+.fade-in { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.fade-in-left { opacity: 0; transform: translateX(-40px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.fade-in-right { opacity: 0; transform: translateX(40px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.fade-in.visible, .fade-in-left.visible, .fade-in-right.visible { opacity: 1; transform: none; }
+
+/* Buttons */
+.btn-pink {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--pink); color: var(--white); padding: 14px 32px;
+  border-radius: 50px; font-size: 0.92rem; font-weight: 600; letter-spacing: 0.03em;
+  transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+  box-shadow: var(--shadow-pink); cursor: pointer;
+}
+.btn-pink:hover { background: var(--pink-light); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(212,24,122,0.28); }
+.btn-outline-white {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: transparent; color: var(--white); padding: 14px 32px;
+  border-radius: 50px; font-size: 0.92rem; font-weight: 600; letter-spacing: 0.03em;
+  border: 2px solid rgba(255,255,255,0.5); transition: all 0.2s; cursor: pointer;
+}
+.btn-outline-white:hover { background: rgba(255,255,255,0.15); border-color: var(--white); transform: translateY(-2px); }
+
+/* Section labels */
+.section-label {
+  font-size: 0.78rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--pink); margin-bottom: 12px; display: block;
+}
+
+/* ===================== HOME PAGE ===================== */
+.hero {
+  position: relative; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #2C1F13 0%, #3D2B1A 35%, #1A1208 70%, #2C1F13 100%);
+  overflow: hidden;
+}
+.hero::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 50% at 30% 40%, rgba(212,24,122,0.18) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at 75% 65%, rgba(221,161,84,0.14) 0%, transparent 60%);
+}
+.hero::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  background-size: 256px 256px; opacity: 0.4;
+}
+.hero__content { position: relative; z-index: 2; text-align: center; padding: 0 24px; max-width: 860px; }
+.hero__script { font-family: var(--font-script); font-size: 1.6rem; color: var(--gold); margin-bottom: 16px; display: block; }
+.hero__h1 { font-family: var(--font-display); font-size: clamp(3.5rem, 8vw, 7.5rem); font-weight: 900; color: var(--white); line-height: 1.05; margin-bottom: 20px; }
+.hero__h1 em { color: var(--pink); font-style: normal; }
+.hero__sub { font-family: var(--font-script); font-size: 1.5rem; color: rgba(255,255,255,0.75); margin-bottom: 44px; display: block; }
+.hero__btns { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+.hero__scroll { position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%); z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 8px; color: rgba(255,255,255,0.5); font-size: 0.75rem; letter-spacing: 0.1em; }
+.hero__scroll-line { width: 1px; height: 40px; background: linear-gradient(to bottom, rgba(255,255,255,0.5), transparent); animation: scrollLine 2s ease-in-out infinite; }
+@keyframes scrollLine { 0%,100%{opacity:0.3;transform:scaleY(0.6)} 50%{opacity:1;transform:scaleY(1)} }
+
+/* Trust Bar */
+.trust-bar { background: var(--black); padding: 20px 40px; }
+.trust-bar__inner { display: flex; align-items: center; justify-content: center; gap: 40px; flex-wrap: wrap; }
+.trust-item { display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,0.7); font-size: 0.85rem; font-weight: 500; }
+.trust-item .stars { color: var(--gold); font-size: 0.9rem; }
+.trust-sep { color: rgba(255,255,255,0.2); font-size: 1.2rem; }
+
+/* Features */
+.features { background: var(--white); padding: 100px 40px; }
+.features__header { text-align: center; margin-bottom: 64px; }
+.features__header h2 { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3rem); font-weight: 700; }
+.features__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; max-width: 1100px; margin: 0 auto; }
+.feature-card { background: var(--gray-light); border-radius: 20px; padding: 40px 32px; text-align: center; transition: transform 0.3s, box-shadow 0.3s; }
+.feature-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-card); }
+.feature-card__icon { font-size: 2.8rem; margin-bottom: 20px; display: block; }
+.feature-card h3 { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; margin-bottom: 12px; }
+.feature-card p { color: var(--gray-mid); line-height: 1.65; font-size: 0.92rem; }
+
+/* Menu Teaser */
+.teaser-block { display: grid; grid-template-columns: 1fr 1fr; min-height: 520px; }
+.teaser-block__img { overflow: hidden; }
+.teaser-block__img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+.teaser-block:hover .teaser-block__img img { transform: scale(1.04); }
+.teaser-block__content { display: flex; flex-direction: column; justify-content: center; padding: 64px 56px; }
+.teaser-block__content.dark { background: #3D2B1A; }
+.teaser-block__content.cream { background: var(--blush); }
+.teaser-block__content.dark .section-label { color: var(--gold); }
+.teaser-block__content.dark h2 { font-family: var(--font-display); font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 700; color: var(--white); margin-bottom: 12px; }
+.teaser-block__content.cream h2 { font-family: var(--font-display); font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 700; color: var(--black); margin-bottom: 12px; }
+.teaser-block__content.dark p { color: rgba(255,255,255,0.65); line-height: 1.7; margin-bottom: 32px; }
+.teaser-block__content.cream p { color: var(--gray-mid); line-height: 1.7; margin-bottom: 32px; }
+.teaser-block__content .sub { font-family: var(--font-script); font-size: 1.2rem; margin-bottom: 8px; display: block; }
+.teaser-block__content.dark .sub { color: var(--gold); }
+.teaser-block__content.cream .sub { color: var(--pink); }
+
+/* Story */
+.story-section { position: relative; background: var(--black); padding: 120px 40px; text-align: center; overflow: hidden; }
+.story-section::after { content:''; position:absolute; inset:0; pointer-events:none; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E"); background-size:256px 256px; opacity:0.4; }
+.story-section__inner { position: relative; z-index: 2; max-width: 760px; margin: 0 auto; }
+.story-section .script { font-family: var(--font-script); font-size: 1.6rem; color: var(--gold); margin-bottom: 16px; display: block; }
+.story-section h2 { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3rem); font-weight: 700; color: var(--white); margin-bottom: 24px; line-height: 1.2; }
+.story-section h2 em { color: var(--pink); font-style: italic; }
+.story-section p { color: rgba(255,255,255,0.65); line-height: 1.75; margin-bottom: 40px; font-size: 1.05rem; }
+
+/* Testimonials */
+.testimonials { background: var(--cream); padding: 100px 40px; }
+.testimonials__header { text-align: center; margin-bottom: 56px; }
+.testimonials__header h2 { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3rem); font-weight: 700; }
+.testimonials__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; max-width: 1100px; margin: 0 auto; }
+.testi-card { background: var(--white); border-radius: 20px; padding: 36px 32px; box-shadow: var(--shadow-card); }
+.testi-stars { color: var(--pink); font-size: 1rem; margin-bottom: 16px; letter-spacing: 2px; }
+.testi-card blockquote { font-family: var(--font-display); font-style: italic; font-size: 1rem; line-height: 1.7; color: var(--black); margin-bottom: 20px; }
+.testi-author { font-size: 0.82rem; font-weight: 600; color: var(--gray-mid); letter-spacing: 0.05em; }
+
+/* Instagram */
+.insta-section { background: var(--white); padding: 100px 40px; text-align: center; }
+.insta-section__header { margin-bottom: 48px; }
+.insta-section__header h2 { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3rem); font-weight: 700; margin-bottom: 8px; }
+.insta-handle { font-family: var(--font-script); font-size: 1.4rem; color: var(--pink); }
+.insta-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; max-width: 1100px; margin: 0 auto 40px; }
+.insta-grid a { aspect-ratio: 1; overflow: hidden; border-radius: 4px; }
+.insta-grid img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+.insta-grid a:hover img { transform: scale(1.08); }
+
+/* Res CTA */
+.res-cta { background: var(--pink); padding: 90px 40px; text-align: center; }
+.res-cta h2 { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3rem); font-weight: 700; color: var(--white); margin-bottom: 16px; }
+.res-cta p { color: rgba(255,255,255,0.8); max-width: 500px; margin: 0 auto 36px; line-height: 1.65; }
+
+/* ===================== SPEISEKARTE ===================== */
+.menu-hero { background: var(--cream); min-height: 45vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 120px 24px 80px; position: relative; overflow: hidden; }
+.menu-hero__inner { position: relative; z-index: 2; }
+.menu-hero .script { font-family: var(--font-script); font-size: 1.6rem; color: var(--pink); margin-bottom: 12px; display: block; }
+.menu-hero h1 { font-family: var(--font-display); font-size: clamp(3rem,7vw,5.5rem); font-weight: 900; color: var(--black); margin-bottom: 16px; }
+.menu-hero p { color: var(--gray-mid); font-size: 1.05rem; max-width: 500px; margin: 0 auto; }
+
+/* Tabs */
+.tabs-wrapper { position: sticky; top: var(--nav-h); z-index: 100; background: var(--white); border-bottom: 1px solid var(--cream-dark); box-shadow: 0 2px 12px rgba(26,26,26,0.06); }
+.tabs { display: flex; align-items: center; justify-content: center; max-width: 900px; margin: 0 auto; overflow-x: auto; }
+.tab-btn { padding: 18px 28px; font-size: 0.88rem; font-weight: 600; letter-spacing: 0.05em; color: var(--gray-mid); border-bottom: 3px solid transparent; transition: color 0.2s, border-color 0.2s; white-space: nowrap; cursor: pointer; background: none; border-top: none; border-left: none; border-right: none; font-family: var(--font-body); }
+.tab-btn:hover { color: var(--pink); }
+.tab-btn.active { color: var(--pink); border-bottom-color: var(--pink); }
+
+/* Menu Sections */
+.menu-section { padding: 80px 40px; }
+.menu-section.bg-cream { background: var(--cream); }
+.menu-section.bg-white { background: var(--white); }
+.menu-section__header { text-align: center; margin-bottom: 48px; }
+.menu-section__header h2 { font-family: var(--font-display); font-size: 2.2rem; font-weight: 700; margin-bottom: 8px; }
+.menu-section__header p { color: var(--gray-mid); font-size: 0.9rem; }
+.menu-note { display: inline-block; background: var(--blush); color: var(--pink); font-size: 0.78rem; font-weight: 600; padding: 4px 12px; border-radius: 20px; margin-top: 8px; }
+.menu-items { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 2px; }
+.menu-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px 24px; border-radius: 12px; transition: box-shadow 0.2s; }
+.bg-white .menu-item { background: var(--gray-light); }
+.bg-cream .menu-item { background: var(--white); }
+.menu-item:hover { box-shadow: var(--shadow-card); }
+.menu-item__left { flex: 1; }
+.menu-item__name { font-weight: 600; font-size: 1rem; margin-bottom: 4px; }
+.menu-item__desc { font-size: 0.82rem; color: var(--gray-mid); line-height: 1.5; }
+.menu-item__right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+.menu-item__price { font-weight: 700; font-size: 1rem; color: var(--pink); white-space: nowrap; }
+.badges { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.badge { font-size: 0.68rem; font-weight: 600; padding: 2px 7px; border-radius: 10px; }
+.badge.v { background: #E8F5E9; color: #2E7D32; }
+.badge.vg { background: #F3E5F5; color: #7B1FA2; }
+.badge.gf { background: #FFF8E1; color: #F57F17; }
+.menu-cta { background: var(--cream); padding: 80px 40px; text-align: center; }
+.menu-cta h2 { font-family: var(--font-display); font-size: 2rem; font-weight: 700; margin-bottom: 12px; }
+.menu-cta p { color: var(--gray-mid); margin-bottom: 32px; }
+
+/* ===================== UBER UNS ===================== */
+.about-hero { background: var(--cream); min-height: 45vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 120px 24px 80px; }
+.about-hero__inner { }
+.about-hero .script { font-family: var(--font-script); font-size: 1.6rem; color: var(--pink); margin-bottom: 12px; display: block; }
+.about-hero h1 { font-family: var(--font-display); font-size: clamp(3rem,7vw,5.5rem); font-weight: 900; color: var(--black); margin-bottom: 16px; }
+.about-hero p { color: var(--gray-mid); font-size: 1.05rem; max-width: 500px; margin: 0 auto; }
+
+.about-story { background: var(--white); padding: 100px 40px; }
+.about-story__inner { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; max-width: 1100px; margin: 0 auto; align-items: center; }
+.about-story__img { position: relative; }
+.about-story__img img { border-radius: 16px; width: 100%; }
+.about-story__accent { position: absolute; bottom: -20px; right: -20px; width: 180px; height: 180px; background: var(--pink); border-radius: 12px; z-index: -1; }
+.about-story__content h2 { font-family: var(--font-display); font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 700; margin-bottom: 24px; line-height: 1.2; }
+.about-story__content p { color: var(--gray-mid); line-height: 1.75; margin-bottom: 20px; font-size: 0.97rem; }
+.pull-quote { border-left: 4px solid var(--pink); padding: 16px 24px; margin: 28px 0; background: var(--blush); border-radius: 0 12px 12px 0; }
+.pull-quote p { font-family: var(--font-display); font-style: italic; font-size: 1.05rem; color: var(--black); margin-bottom: 8px; }
+.pull-quote cite { font-size: 0.82rem; font-weight: 600; color: var(--pink); font-style: normal; }
+
+.values-section { background: var(--black); padding: 100px 40px; }
+.values-section__header { text-align: center; margin-bottom: 64px; }
+.values-section__header h2 { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3rem); font-weight: 700; color: var(--white); }
+.values-grid { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 1100px; margin: 0 auto; }
+.value-item { padding: 48px 40px; }
+.value-item:not(:last-child) { border-right: 1px solid rgba(255,255,255,0.1); }
+.value-num { font-family: var(--font-display); font-size: 5rem; font-weight: 900; color: rgba(212,24,122,0.2); line-height: 1; margin-bottom: 16px; display: block; }
+.value-item h3 { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; color: var(--white); margin-bottom: 16px; }
+.value-item p { color: rgba(255,255,255,0.55); line-height: 1.7; font-size: 0.93rem; }
+
+.team-section { background: var(--cream); padding: 100px 40px; }
+.team-section__header { text-align: center; margin-bottom: 56px; }
+.team-section__header h2 { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3rem); font-weight: 700; }
+.team-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; max-width: 900px; margin: 0 auto; }
+.team-card { text-align: center; }
+.team-card img { width: 180px; height: 180px; border-radius: 50%; object-fit: cover; margin: 0 auto 20px; border: 4px solid var(--white); box-shadow: var(--shadow-card); }
+.team-card h3 { font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; margin-bottom: 6px; }
+.team-card p { font-size: 0.85rem; color: var(--pink); font-weight: 500; }
+
+.stats-section { background: var(--white); border-top: 1px solid var(--cream-dark); border-bottom: 1px solid var(--cream-dark); padding: 70px 40px; }
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; max-width: 1000px; margin: 0 auto; text-align: center; }
+.stat-item__num { font-family: var(--font-display); font-size: 2.8rem; font-weight: 900; color: var(--pink); line-height: 1; margin-bottom: 8px; }
+.stat-item__label { font-size: 0.82rem; font-weight: 600; color: var(--gray-mid); letter-spacing: 0.05em; }
+
+.cta-strip { background: var(--pink); padding: 70px 40px; text-align: center; }
+.cta-strip h2 { font-family: var(--font-display); font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 700; color: var(--white); margin-bottom: 28px; }
+
+/* ===================== KONTAKT ===================== */
+.kontakt-hero {
+  position: relative; min-height: 50vh; display: flex; align-items: center; justify-content: center;
+  text-align: center; padding: 120px 24px 80px; overflow: hidden;
+  background: linear-gradient(135deg, #2C1F13 0%, #3D2B1A 35%, #1A1208 70%, #2C1F13 100%);
+}
+.kontakt-hero::before { content:''; position:absolute; inset:0; pointer-events:none; background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(212,24,122,0.2) 0%, transparent 70%); }
+.kontakt-hero__inner { position: relative; z-index: 2; }
+.kontakt-hero .script { font-family: var(--font-script); font-size: 1.6rem; color: var(--gold); margin-bottom: 12px; display: block; }
+.kontakt-hero h1 { font-family: var(--font-display); font-size: clamp(3rem,7vw,5rem); font-weight: 900; color: var(--white); margin-bottom: 16px; }
+.kontakt-hero p { color: rgba(255,255,255,0.7); font-size: 1.05rem; max-width: 480px; margin: 0 auto; }
+
+.contact-section { background: var(--white); padding: 100px 40px; }
+.contact-section__inner { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; max-width: 1100px; margin: 0 auto; }
+.contact-info h3 { font-family: var(--font-display); font-size: 1.8rem; font-weight: 700; margin-bottom: 32px; }
+.contact-row { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 20px; }
+.contact-row__icon { width: 40px; height: 40px; background: var(--blush); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+.contact-row__label { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gray-mid); margin-bottom: 4px; }
+.contact-row__val { font-size: 0.95rem; }
+.contact-row__val a { color: var(--pink); font-weight: 500; }
+.social-links { display: flex; gap: 12px; margin-top: 8px; }
+.social-link { width: 38px; height: 38px; background: var(--blush); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem; transition: background 0.2s, transform 0.2s; }
+.social-link:hover { background: var(--pink); transform: translateY(-2px); }
+.hours-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.88rem; }
+.hours-table td { padding: 8px 0; border-bottom: 1px solid var(--gray-light); }
+.hours-table td:last-child { text-align: right; font-weight: 500; }
+.hours-table tr.today td { color: var(--pink); font-weight: 700; }
+
+.contact-form h3 { font-family: var(--font-display); font-size: 1.8rem; font-weight: 700; margin-bottom: 32px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-group { margin-bottom: 18px; }
+.form-group label { display: block; font-size: 0.82rem; font-weight: 600; letter-spacing: 0.05em; color: var(--gray-mid); margin-bottom: 6px; }
+.form-group input, .form-group select, .form-group textarea {
+  width: 100%; padding: 12px 16px; border: 1px solid var(--cream-dark); border-radius: 10px;
+  font-family: var(--font-body); font-size: 0.93rem; color: var(--black); background: var(--white);
+  transition: border-color 0.2s, box-shadow 0.2s; outline: none;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  border-color: var(--pink); box-shadow: 0 0 0 3px rgba(212,24,122,0.1);
+}
+.form-group textarea { resize: vertical; min-height: 120px; }
+.form-submit { width: 100%; justify-content: center; }
+.success-msg { display: none; background: var(--blush); border: 1px solid rgba(212,24,122,0.2); border-radius: 12px; padding: 24px; text-align: center; }
+.success-msg.show { display: block; }
+.success-msg h4 { font-family: var(--font-display); color: var(--pink); font-size: 1.3rem; margin-bottom: 8px; }
+.success-msg p { color: var(--gray-mid); font-size: 0.9rem; }
+
+.map-section { background: var(--black); padding: 80px 40px; text-align: center; }
+.map-section h2 { font-family: var(--font-display); font-size: clamp(1.8rem, 3vw, 2.4rem); font-weight: 700; color: var(--white); margin-bottom: 40px; }
+.map-wrapper { position: relative; max-width: 1100px; margin: 0 auto 32px; border-radius: 16px; overflow: hidden; }
+.map-wrapper img { width: 100%; }
+.map-pin { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -60%); font-size: 2.5rem; }
+.map-address { color: rgba(255,255,255,0.7); font-size: 0.95rem; margin-bottom: 20px; }
+.map-link { color: var(--pink); font-weight: 600; font-size: 0.9rem; border-bottom: 1px solid rgba(212,24,122,0.3); padding-bottom: 2px; }
+
+.res-section { background: var(--cream); padding: 100px 40px; }
+.res-section__inner { max-width: 760px; margin: 0 auto; }
+.res-section__header { text-align: center; margin-bottom: 48px; }
+.res-section__header h2 { font-family: var(--font-display); font-size: clamp(2rem, 4vw, 2.8rem); font-weight: 700; margin-bottom: 12px; }
+.res-section__header p { color: var(--gray-mid); }
+.res-form-card { background: var(--white); border-radius: 20px; padding: 48px; box-shadow: var(--shadow-float); }
+
+/* Footer */
+.footer { background: var(--black); padding: 80px 40px 0; }
+.footer__grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 60px; max-width: 1200px; margin: 0 auto; padding-bottom: 60px; }
+.footer__brand img { height: 48px; margin-bottom: 16px; filter: brightness(10); }
+.footer__tagline { font-family: var(--font-script); font-size: 1.1rem; color: var(--gold); margin-bottom: 12px; display: block; }
+.footer__desc { color: rgba(255,255,255,0.5); font-size: 0.85rem; line-height: 1.65; margin-bottom: 20px; }
+.footer__social { display: flex; gap: 10px; }
+.footer__social a { width: 36px; height: 36px; background: rgba(255,255,255,0.08); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; color: rgba(255,255,255,0.6); transition: background 0.2s, color 0.2s; }
+.footer__social a:hover { background: var(--pink); color: var(--white); }
+.footer__col-title { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 20px; }
+.footer__links { display: flex; flex-direction: column; gap: 10px; }
+.footer__links a { color: rgba(255,255,255,0.6); font-size: 0.88rem; transition: color 0.2s; }
+.footer__links a:hover { color: var(--pink); }
+.footer__hours-row { display: flex; justify-content: space-between; gap: 12px; color: rgba(255,255,255,0.6); font-size: 0.83rem; margin-bottom: 6px; }
+.footer__hours-row.weekend { color: rgba(255,255,255,0.4); }
+.footer__addr { color: rgba(255,255,255,0.6); font-size: 0.88rem; line-height: 1.7; }
+.footer__addr a { color: var(--pink); }
+.footer__bar { border-top: 1px solid rgba(255,255,255,0.08); padding: 24px 0; max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.footer__copy { color: rgba(255,255,255,0.3); font-size: 0.8rem; }
+.footer__bar-links { display: flex; gap: 20px; }
+.footer__bar-links a { color: rgba(255,255,255,0.3); font-size: 0.8rem; transition: color 0.2s; }
+.footer__bar-links a:hover { color: var(--white); }
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .features__grid { grid-template-columns: repeat(2, 1fr); }
+  .teaser-block { grid-template-columns: 1fr; }
+  .about-story__inner { grid-template-columns: 1fr; gap: 40px; }
+  .values-grid { grid-template-columns: 1fr; }
+  .value-item:not(:last-child) { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .contact-section__inner { grid-template-columns: 1fr; gap: 48px; }
+  .footer__grid { grid-template-columns: 1fr 1fr; gap: 40px; }
+}
+@media (max-width: 768px) {
+  .nav { padding: 0 20px; }
+  .nav__links, .nav__reserve { display: none; }
+  .hamburger { display: flex; }
+  .features__grid { grid-template-columns: 1fr; }
+  .testimonials__grid { grid-template-columns: 1fr; }
+  .team-grid { grid-template-columns: 1fr; max-width: 340px; }
+  .insta-grid { grid-template-columns: repeat(3, 1fr); }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .footer__grid { grid-template-columns: 1fr; gap: 32px; }
+  .form-row { grid-template-columns: 1fr; }
+  .res-form-card { padding: 28px 20px; }
+  .menu-section { padding: 60px 20px; }
+  .tabs { justify-content: flex-start; }
+  .tab-btn { padding: 16px 18px; font-size: 0.82rem; }
+  .teaser-block__content { padding: 40px 28px; }
+  .footer__bar { flex-direction: column; text-align: center; }
+  .footer__bar-links { justify-content: center; }
+  .about-story__accent { display: none; }
+}
+@media (max-width: 480px) {
+  .trust-bar__inner { flex-direction: column; gap: 12px; }
+  .trust-sep { display: none; }
+  .hero__btns { flex-direction: column; align-items: center; }
+  .insta-grid { grid-template-columns: repeat(2, 1fr); }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav on-hero" id="mainNav">
+  <div class="nav__logo">
+    <a href="#" data-page="page-home">
+      <img src="Brand Assets/Screenshot 2026-03-28 173013.png" alt="Niki's Café Logo">
+    </a>
+  </div>
+  <div class="nav__links">
+    <a href="#" data-page="page-home" class="active">Startseite</a>
+    <a href="#" data-page="page-speisekarte">Speisekarte</a>
+    <a href="#" data-page="page-ueber-uns">Über Uns</a>
+    <a href="#" data-page="page-kontakt">Kontakt</a>
+  </div>
+  <a href="#" class="nav__reserve" data-page="page-kontakt" data-section="reservierung">Tisch reservieren</a>
+  <div class="hamburger" id="hamburger" aria-label="Menü öffnen">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="nav__mobile" id="mobileMenu">
+  <a href="#" data-page="page-home">Startseite</a>
+  <a href="#" data-page="page-speisekarte">Speisekarte</a>
+  <a href="#" data-page="page-ueber-uns">Über Uns</a>
+  <a href="#" data-page="page-kontakt">Kontakt</a>
+  <a href="#" class="mobile-reserve" data-page="page-kontakt" data-section="reservierung">Tisch reservieren</a>
+</div>
+
+<!-- ==================== HOME ==================== -->
+<div class="page active" id="page-home">
+
+  <section class="hero">
+    <div class="hero__content">
+      <span class="hero__script fade-in">Willkommen in Berlin</span>
+      <h1 class="hero__h1 fade-in">Guten Morgen,<br><em>Berlin.</em></h1>
+      <span class="hero__sub fade-in">Willkommen bei Niki's Café</span>
+      <div class="hero__btns fade-in">
+        <a href="#" class="btn-pink" data-page="page-speisekarte">Unsere Speisekarte</a>
+        <a href="#" class="btn-outline-white" data-page="page-kontakt" data-section="reservierung">Tisch reservieren</a>
+      </div>
+    </div>
+    <div class="hero__scroll">
+      <div class="hero__scroll-line"></div>
+      <span>Entdecken</span>
+    </div>
+  </section>
+
+  <div class="trust-bar">
+    <div class="trust-bar__inner">
+      <div class="trust-item"><span class="stars">★★★★★</span> 5,0 Google-Bewertungen</div>
+      <span class="trust-sep">·</span>
+      <div class="trust-item">Frisch. Hausgemacht. Täglich.</div>
+      <span class="trust-sep">·</span>
+      <div class="trust-item">200+ treue Stammgäste</div>
+      <span class="trust-sep">·</span>
+      <div class="trust-item">Seit 2019 in Berlin-Mitte</div>
+    </div>
+  </div>
+
+  <section class="features">
+    <div class="features__header fade-in">
+      <span class="section-label">Warum Niki's?</span>
+      <h2>Was uns besonders macht</h2>
+    </div>
+    <div class="features__grid">
+      <div class="feature-card fade-in">
+        <span class="feature-card__icon">☕</span>
+        <h3>Spezialitätenkaffee</h3>
+        <p>Wir beziehen unsere Kaffeebohnen von sorgfältig ausgewählten Röstereien in ganz Europa. Jede Tasse ist ein Kunstwerk – von der Ernte bis in die Tasse mit Leidenschaft zubereitet.</p>
+      </div>
+      <div class="feature-card fade-in">
+        <span class="feature-card__icon">🥐</span>
+        <h3>Hausgemachte Backwaren</h3>
+        <p>Jeden Morgen frisch gebacken: von saftigen Zimtschnecken bis zu cremigen Torten. Unsere Konditorin Sara bringt täglich neue Köstlichkeiten auf die Theke – nur solange der Vorrat reicht.</p>
+      </div>
+      <div class="feature-card fade-in">
+        <span class="feature-card__icon">✨</span>
+        <h3>Gemütliche Atmosphäre</h3>
+        <p>Niki's Café ist kein Ort zum schnellen Kaffee holen. Es ist ein Ort zum Bleiben – zum Lesen, zum Arbeiten, zum Gespräch. Wohlfühlen ist bei uns keine Option, sondern Programm.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="teaser-block">
+      <div class="teaser-block__img fade-in-left">
+        <img src="https://placehold.co/800x600/3D2B1A/DDA154?text=Kaffeespezialit%C3%A4ten" alt="Kaffeespezialitäten">
+      </div>
+      <div class="teaser-block__content dark fade-in-right">
+        <span class="section-label">Heißgetränke</span>
+        <span class="sub">Kaffeespezialitäten mit Seele</span>
+        <h2>Von Espresso bis Matcha Latte</h2>
+        <p>Unsere Kaffeekarte ist eine Reise durch die besten Anbaugebiete der Welt. Ob klassischer Espresso oder cremiger Matcha Latte – wir bereiten jeden Drink mit Sorgfalt und Herz zu.</p>
+        <a href="#" class="btn-pink" data-page="page-speisekarte">Zur Getränkekarte</a>
+      </div>
+    </div>
+    <div class="teaser-block">
+      <div class="teaser-block__content cream fade-in-left">
+        <span class="section-label">Frühstück</span>
+        <span class="sub">Der perfekte Morgenstart</span>
+        <h2>Morgens besser mit uns</h2>
+        <p>Von knusprigem Avocado Toast bis zu unserem luftigen French Toast mit frischen Beeren – unser Frühstücksangebot ist täglich bis 13:00 Uhr erhältlich und macht jeden Morgen zu etwas Besonderem.</p>
+        <a href="#" class="btn-pink" data-page="page-speisekarte">Zum Frühstücksmenü</a>
+      </div>
+      <div class="teaser-block__img fade-in-right">
+        <img src="https://placehold.co/800x600/FBF6F0/D4187A?text=Fr%C3%BChst%C3%BCck" alt="Frühstück">
+      </div>
+    </div>
+    <div class="teaser-block">
+      <div class="teaser-block__img fade-in-left">
+        <img src="https://placehold.co/800x600/2C1F13/FDE8F0?text=Kuchen+%26+Torten" alt="Kuchen und Torten">
+      </div>
+      <div class="teaser-block__content dark fade-in-right">
+        <span class="section-label">Kuchen &amp; Torten</span>
+        <span class="sub">Süße Versuchungen täglich frisch</span>
+        <h2>Backen mit Leidenschaft</h2>
+        <p>Unser New York Cheesecake ist legendär – das sagen jedenfalls unsere Gäste. Aber auch Himbeer-Tarte, Carrot Cake und Tiramisu überzeugen täglich aufs Neue. Frisch gebacken, voller Liebe.</p>
+        <a href="#" class="btn-pink" data-page="page-speisekarte">Zur Kuchenkarte</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="story-section">
+    <div class="story-section__inner">
+      <span class="script fade-in">Unsere Geschichte</span>
+      <h2 class="fade-in">Gegründet mit <em>Liebe</em> —<br>Unsere Geschichte</h2>
+      <p class="fade-in">Was 2019 als kleines Café in einer ruhigen Straße in Berlin-Mitte begann, ist heute ein Ort geworden, den viele ihre zweite Wohnzimmer nennen. Niki gründete das Café mit einer klaren Vision: echte Gastfreundschaft, ehrliche Zutaten und ein Lächeln, das bleibt.</p>
+      <a href="#" class="btn-outline-white fade-in" data-page="page-ueber-uns">Mehr über uns erfahren</a>
+    </div>
+  </section>
+
+  <section class="testimonials">
+    <div class="testimonials__header fade-in">
+      <span class="section-label">Was unsere Gäste sagen</span>
+      <h2>Stimmen aus der Community</h2>
+    </div>
+    <div class="testimonials__grid">
+      <div class="testi-card fade-in">
+        <div class="testi-stars">★★★★★</div>
+        <blockquote>„Niki's Café ist mein absolutes Lieblingsplatz in Berlin. Der Kaffee ist unglaublich, die Atmosphäre wie zuhause und das Personal behandelt einen wie alte Freunde. Ich komme jeden Morgen – und ich würde es nicht anders wollen."</blockquote>
+        <div class="testi-author">— Laura M., Berlin-Mitte</div>
+      </div>
+      <div class="testi-card fade-in">
+        <div class="testi-stars">★★★★★</div>
+        <blockquote>„Der beste Cheesecake in ganz Berlin! Ich habe viele Cafés ausprobiert, aber Niki's trifft einfach den richtigen Ton. Freundlich, gemütlich und die Qualität ist konstant hoch. Absolut empfehlenswert!"</blockquote>
+        <div class="testi-author">— Thomas K., Prenzlauer Berg</div>
+      </div>
+      <div class="testi-card fade-in">
+        <div class="testi-stars">★★★★★</div>
+        <blockquote>„Ein wunderschönes Café mit echtem Charakter. Man merkt sofort, dass hier mit Herzblut gearbeitet wird. Das Interieur, die Musik, der Duft – alles stimmt. Mein Lieblingsplatz zum Arbeiten und Entspannen."</blockquote>
+        <div class="testi-author">— Sophie R., Kreuzberg</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="insta-section">
+    <div class="insta-section__header fade-in">
+      <span class="section-label">Folgt uns</span>
+      <h2>Unser Alltag in Bildern</h2>
+      <span class="insta-handle">@nikiscafe</span>
+    </div>
+    <div class="insta-grid fade-in">
+      <a href="#"><img src="https://placehold.co/300x300/D4187A/FFFFFF?text=%E2%98%95" alt="Instagram 1"></a>
+      <a href="#"><img src="https://placehold.co/300x300/FDE8F0/D4187A?text=%F0%9F%A5%90" alt="Instagram 2"></a>
+      <a href="#"><img src="https://placehold.co/300x300/3D2B1A/DDA154?text=%E2%9C%A8" alt="Instagram 3"></a>
+      <a href="#"><img src="https://placehold.co/300x300/DDA154/FFFFFF?text=%F0%9F%8D%B0" alt="Instagram 4"></a>
+      <a href="#"><img src="https://placehold.co/300x300/FBF6F0/1A1A1A?text=%F0%9F%8C%BF" alt="Instagram 5"></a>
+      <a href="#"><img src="https://placehold.co/300x300/1A1A1A/FDE8F0?text=%F0%9F%92%95" alt="Instagram 6"></a>
+    </div>
+    <a href="https://instagram.com/nikiscafe" class="btn-pink fade-in" target="_blank" rel="noopener">Auf Instagram folgen</a>
+  </section>
+
+  <section class="res-cta">
+    <h2 class="fade-in">Reserviert Euren Tisch</h2>
+    <p class="fade-in">Sichert euch euren Lieblingsplatz im Niki's Café – ob für ein entspanntes Frühstück, einen Lunch mit Freunden oder einen Nachmittag mit Kuchen und Kaffee.</p>
+    <a href="#" class="btn-outline-white fade-in" data-page="page-kontakt" data-section="reservierung">Jetzt reservieren</a>
+  </section>
+
+</div><!-- /page-home -->
+
+<!-- ==================== SPEISEKARTE ==================== -->
+<div class="page" id="page-speisekarte">
+
+  <section class="menu-hero">
+    <div class="menu-hero__inner">
+      <span class="script fade-in">Unsere Karte</span>
+      <h1 class="fade-in">Speisekarte</h1>
+      <p class="fade-in">Frisch zubereitet, mit regionalen Zutaten — täglich mit Leidenschaft für euch.</p>
+    </div>
+  </section>
+
+  <div class="tabs-wrapper">
+    <div class="tabs">
+      <button class="tab-btn active" data-target="heissgetraenke">Heißgetränke</button>
+      <button class="tab-btn" data-target="kaltgetraenke">Kaltgetränke</button>
+      <button class="tab-btn" data-target="fruehstueck">Frühstück</button>
+      <button class="tab-btn" data-target="mittagessen">Mittagessen</button>
+      <button class="tab-btn" data-target="kuchen">Kuchen &amp; Backwaren</button>
+    </div>
+  </div>
+
+  <section class="menu-section bg-white" id="heissgetraenke">
+    <div class="menu-section__header fade-in">
+      <span class="section-label">Heißgetränke</span>
+      <h2>Kaffeespezialitäten</h2>
+      <p>Von klassisch bis kreativ — für jeden Geschmack das Richtige</p>
+    </div>
+    <div class="menu-items">
+      <div class="menu-item fade-in">
+        <div class="menu-item__left"><div class="menu-item__name">Espresso</div><div class="menu-item__desc">Intensiv, vollmundig, der Klassiker aus Italien</div></div>
+        <div class="menu-item__right"><span class="menu-item__price">2,80 €</span></div>
+      </div>
+      <div class="menu-item fade-in">
+        <div class="menu-item__left"><div class="menu-item__name">Doppelter Espresso</div><div class="menu-item__desc">Doppelte Portion, doppelter Genuss</div></div>
+        <div class="menu-item__right"><span class="menu-item__price">3,50 €</span></div>
+      </div>
+      <div class="menu-item fade-in">
+        <div class="menu-item__left"><div class="menu-item__name">Cappuccino</div><div class="menu-item__desc">Espresso mit cremigem Milchschaum, perfekt ausgewogen</div></div>
+        <div class="menu-item__right"><span class="menu-item__price">3,90 €</span></div>
+      </div>
+      <div class="menu-item fade-in">
+        <div class="menu-item__left"><div class="menu-item__name">Latte Macchiato</div><div class="menu-item__desc">Heiße Milch mit zartem Espresso, sanft und cremig</div></div>
+        <div class="menu-item__right"><span class="menu-item__price">4,50 €</span></div>
+      </div>
+      <div class="menu-item fade-in">
+        <div class="menu-item__left"><div class="menu-item__name">Flat White</div><div class="menu-item__desc">Doppelter Ristretto mit Mikroschaum — intensiv &amp; samtig</div></div>
+        <div class="menu-item__right"><span class="menu-item__price">4,20 €</span></div>
+      </div>
+      <div class="menu-item fade-in">
+        <div class="menu-item__left"><div class="menu-item__name">Americano</div><div class="menu-item__desc">Espresso mit heißem Wasser verlängert</div></div>
+        <div class="menu-item__right"><span class="menu-item__price">3,20 €</span></div>
+      </div>
+      <div class="menu-item fade-in">
+        <div class="menu-item__left"><div class="menu-item__name">Matcha Latte</div><div class="menu-item__desc">Zeremoniequalität Matcha mit aufgeschäumter Hafer- oder Vollmilch</div></div>
+        <div class="menu-item__right"><span class="menu-item__price">5,50 €</span><div class="badges"><span class="badge vg">VG</span></div></div>
+      </div>
+      <div class="menu-item fade-in">
+        <div class="menu-item__left"><div class="menu-item__name">Chai Latte</div><div class="menu-item__desc">Würzige Teemischung mit heißer Milch und Honig</div></div>
+        <div class="menu-item__right"><span class="menu-item__price">4,80 €</span><div class="badges"><span class="badge v">V</span></div></div>
+      </div>
+      <div class="menu-item fade-in">
+        <div class="menu-item__left"><div class="menu-item__name">Heiße Schokolade</div><div class="menu-item__desc">Echte Schokolade, cremig geschmolzen mit warmer Milch</div></div>
+        <div class="menu-item__right"><span class="menu-item__price">4,20 €</span><div class="badges"><span class="badge v">V</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="menu-section bg-cream" id="kaltgetraenke">
+    <div class="menu-section__header fade-in">
+      <span class="section-label">Kaltgetränke</span>
+      <h2>Erfrischungen</h2>
+      <p>Kalt serviert, heiß geliebt</p>
+    </div>
+    <div class="menu-items">
+      <div class="menu-item fade-in">
+        <div class="menu-item__left"><div class="menu-item__name">Cold Brew</div><div class="menu-item__desc">24 Stunden kalt gebrüht, sanft und intensiv</div></div>
+        <div class="menu-item__right"><span class="menu-item__price">4,50 €</span></div>
+      </div>
+      <div class="menu-item fade-in">
+        <div class="menu-item__left"><div class="menu-item__name">Eiskaffee</div><div class="menu-item__desc">Starker Espresso über Vanilleeis mit Schlagsahne</div></div>
+        <div class="menu-item__right"><span class="menu-item__price">5,90 €</span><div class="badges"><span class="badge v">V</span></div></div>
+      </div>
+      <div class="menu-item fade-in">
+        <div class="menu-item__left"><div class="menu-item__name">Iced Matcha Latte</div><div class="menu-item__desc">Matcha, Eiswürfel und Pflanzenmilch — erfrischend grün</div></div>
+        <div class="menu-item__right"><span class="menu-item__price">6,20 €</span><div class="badges"><span class="badge vg">VG</span><span class="badge gf">GF</span></div></div>
+      </div>
+      <div class="menu-item fade-in">
+        <div class="menu-item__left"><div class="menu-item__name">Frisch gepresster Orangensaft</div><div class="menu-item__desc">Täglich frisch gepresst, ohne Zusätze</div></div>
+        <div class="menu-item__right"><span class="menu-item__price">4,80 €</span><div class="badges"><span class="badge vg">VG</span><span class="badge gf">GF</span></div></div>
+      </div>
+      <div class="menu-item fade-in">
+        <div class="menu-item__left"><div class="menu-item__name">Hausgemachte Limonade</div><div class="menu-item__desc">Saisonal wechselnde Zitrus-Kombi mit frischen Kräutern</div></div>
+        <div class="menu-item__right"><span class="menu-item__price">3,80 €</span><div class="badges"><span class="badge vg">VG</span><span class="badge gf">GF</span></div></div>
+      </div>
+      <div class="menu-item fade-in">
+        <div class="menu-item__left"><div class="menu-item__name">Wasser still / sprudelnd</div><div class="menu-item__desc">0,33 l Flasche</div></div>
+        <div class="menu-item__right"><span class="menu-item__price">2,50 €</span><div class="badges"><span class="badge vg">VG</span><span class="badge gf">GF</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="menu-section bg-white" id="fruehstueck">
+    <div class="menu-section__header fade-in">
+      <span class="section-label">Frühstück</span>
+      <h2>Morgengenuss</h2>
+      <span class="menu-note">Täglich serviert bis 13:00 Uhr</span>
+    </div>
+    <div class="menu-items">
+      <div class="menu-item fade-in">
+        <div class="menu-item__left"><div class="menu-item__name">Avocado Toast</div><div class="menu-item__desc">Sauerteigbrot, Avocadocreme, Kirschtomaten, Microgreens, Chili</div></div>
+        <div class="menu-item__right"><span class="menu-item__price">12,90 €</span><div class="badges"><span class="badge vg">VG</span></div></div>
+      </div>
+      <div class="menu-item fade-in">
+        <div class="menu-item__left"><div class="menu-item__name">French Toast mit Beeren</div><div class="menu-item__desc">Brioche-Toast, frische Beeren, Ahornsirup, Puderzucker</div></div>
+        <div class="menu-item__right"><span class="menu-item__price">10,90 €</span><div class="badges"><span class="badge v">V</span></div></div>
+      </div>
+      <div class="menu-item fade-in">
+        <div class="menu-item__left"><div class="menu-item__name">Granola Bowl</div><div class="menu-item__desc">Hausgemachtes Granola, Kokosmilch, frisches Obst, Agave</div></div>
+        <div class="menu-item__right"><span class="menu-item__price">9,50 €</span><div class="badges"><span class="badge vg">VG</span><span class="badge gf">GF</span></div></div>
+      </div>
+      <div class="menu-item fade-in">
+        <div class="menu-item__left"><div class="menu-item__name">Buttercroissant</div><div class="menu-item__desc">Frisch gebacken, mit Butter und Marmelade nach Wahl</div></div>
+        <div class="menu-item__right"><span class="menu-item__price">3,80 €</span><div class="badges"><span class="badge v">V</span></div></div>
+      </div>
+      <div class="menu-item fade-in">
+        <div class="menu-item__left"><div class="menu-item__name">Bagel mit Räucherlachs</div><div class="menu-item__desc">Frischkäse, Räucherlachs, Kapern, rote Zwiebeln, Dill</div></div>
+        <div class="menu-item__right"><span class="menu-item__price">13,50 €</span></div>
+      </div>
+      <div class="menu-item fade-in">
+        <div class="menu-item__left"><div class="menu-item__name">Rührei auf Toast</div><div class="menu-item__desc">Cremiges Rührei, Schnittlauch, Butter-Toast</div></div>
+        <div class="menu-item__right"><span class="menu-item__price">9,90 €</span><div class="badges"><span class="badge v">V</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="menu-section bg-cream" id="mittagessen">
+    <div class="menu-section__header fade-in">
+      <span class="section-label">Mittagessen</span>
+      <h2>Mittagsküche</h2>
+      <span class="menu-note">Täglich von 11:30 – 15:00 Uhr</span>
+    </div>
+    <div class="menu-items">
+      <div class="menu-item fade-in">
+        <div class="menu-item__left"><div class="menu-item__name">Buddha Bowl</div><div class="menu-item__desc">Quinoa, geröstetes Gemüse, Kichererbsen, Tahini-Dressing</div></div>
+        <div class="menu-item__right"><span class="menu-item__price">14,90 €</span><div class="badges"><span class="badge vg">VG</span><span class="badge gf">GF</span></div></div>
+      </div>
+      <div class="menu-item fade-in">
+        <div class="menu-item__left"><div class="menu-item__name">Chicken Wrap</div><div class="menu-item__desc">Gegrilltes Hähnchen, Salat, Tomaten, Joghurt-Dressing, Tortilla</div></div>
+        <div class="menu-item__right"><span class="menu-item__price">12,90 €</span></div>
+      </div>
+      <div class="menu-item fade-in">
+        <div class="menu-item__left"><div class="menu-item__name">Spinat-Quiche</div><div class="menu-item__desc">Hausgemacht mit Blattspinat, Feta und Muskat, Salatbeilage</div></div>
+        <div class="menu-item__right"><span class="menu-item__price">11,50 €</span><div class="badges"><span class="badge v">V</span></div></div>
+      </div>
+      <div class="menu-item fade-in">
+        <div class="menu-item__left"><div class="menu-item__name">Tagessuppe</div><div class="menu-item__desc">Täglich wechselnd, mit frischem Brot — fragt das Team!</div></div>
+        <div class="menu-item__right"><span class="menu-item__price">8,50 €</span><div class="badges"><span class="badge v">V</span></div></div>
+      </div>
+      <div class="menu-item fade-in">
+        <div class="menu-item__left"><div class="menu-item__name">Pasta des Tages</div><div class="menu-item__desc">Frische Pasta mit wechselnder Sauce — immer hausgemacht</div></div>
+        <div class="menu-item__right"><span class="menu-item__price">13,90 €</span><div class="badges"><span class="badge v">V</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="menu-section bg-white" id="kuchen">
+    <div class="menu-section__header fade-in">
+      <span class="section-label">Kuchen &amp; Backwaren</span>
+      <h2>Süße Versuchungen</h2>
+      <p>Täglich frisch gebacken von unserer Konditorin Sara</p>
+    </div>
+    <div class="menu-items">
+      <div class="menu-item fade-in">
+        <div class="menu-item__left"><div class="menu-item__name">New York Cheesecake</div><div class="menu-item__desc">Cremig, sahnig, mit Karamell-Coulis und Beerentopping</div></div>
+        <div class="menu-item__right"><span class="menu-item__price">5,90 €</span><div class="badges"><span class="badge v">V</span></div></div>
+      </div>
+      <div class="menu-item fade-in">
+        <div class="menu-item__left"><div class="menu-item__name">Himbeer-Tarte</div><div class="menu-item__desc">Knuspriger Mürbeteig, Vanillecreme, frische Himbeeren</div></div>
+        <div class="menu-item__right"><span class="menu-item__price">6,50 €</span><div class="badges"><span class="badge v">V</span></div></div>
+      </div>
+      <div class="menu-item fade-in">
+        <div class="menu-item__left"><div class="menu-item__name">Schokoladenkuchen</div><div class="menu-item__desc">Dunkle Schokolade, Ganache, ein Hauch Meersalz</div></div>
+        <div class="menu-item__right"><span class="menu-item__price">5,90 €</span><div class="badges"><span class="badge v">V</span></div></div>
+      </div>
+      <div class="menu-item fade-in">
+        <div class="menu-item__left"><div class="menu-item__name">Carrot Cake</div><div class="menu-item__desc">Saftig mit Walnüssen, Frischkäse-Frosting und Zimt</div></div>
+        <div class="menu-item__right"><span class="menu-item__price">6,20 €</span><div class="badges"><span class="badge v">V</span></div></div>
+      </div>
+      <div class="menu-item fade-in">
+        <div class="menu-item__left"><div class="menu-item__name">Zimtschnecke</div><div class="menu-item__desc">Warm und frisch, mit Zimt-Zucker-Füllung und Zuckerguss</div></div>
+        <div class="menu-item__right"><span class="menu-item__price">4,20 €</span><div class="badges"><span class="badge v">V</span></div></div>
+      </div>
+      <div class="menu-item fade-in">
+        <div class="menu-item__left"><div class="menu-item__name">Tiramisu</div><div class="menu-item__desc">Klassisch nach Originalrezept — Espresso, Mascarpone, Kakao</div></div>
+        <div class="menu-item__right"><span class="menu-item__price">6,90 €</span><div class="badges"><span class="badge v">V</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="menu-cta">
+    <h2 class="fade-in">Hunger bekommen?</h2>
+    <p class="fade-in">Reserviert jetzt euren Tisch und genießt unsere Speisekarte in gemütlicher Atmosphäre.</p>
+    <a href="#" class="btn-pink fade-in" data-page="page-kontakt" data-section="reservierung">Tisch reservieren</a>
+  </section>
+
+</div><!-- /page-speisekarte -->
+
+<!-- ==================== UBER UNS ==================== -->
+<div class="page" id="page-ueber-uns">
+
+  <section class="about-hero">
+    <div class="about-hero__inner">
+      <span class="script fade-in">Unsere Geschichte</span>
+      <h1 class="fade-in">Über Uns</h1>
+      <p class="fade-in">Wir sind mehr als ein Café — wir sind ein Ort, an dem Menschen zusammenkommen, Geschichten geteilt werden und jede Tasse mit Liebe zubereitet wird.</p>
+    </div>
+  </section>
+
+  <section class="about-story">
+    <div class="about-story__inner">
+      <div class="about-story__img fade-in-left">
+        <img src="https://placehold.co/720x580/3D2B1A/DDA154?text=Niki%27s+Caf%C3%A9" alt="Niki's Café Innenraum">
+        <div class="about-story__accent"></div>
+      </div>
+      <div class="about-story__content fade-in-right">
+        <span class="section-label">Die Geschichte dahinter</span>
+        <h2>Aus einem Traum wird ein Ort</h2>
+        <p>Als Niki Kaufmann 2019 die Türen ihres kleinen Cafés in Berlin-Mitte zum ersten Mal öffnete, hatte sie nur einen Wunsch: einen Ort zu schaffen, an dem sich Menschen wirklich zuhause fühlen. Einen Ort, der nach frischem Kaffee und hausgebackenem Kuchen riecht, an dem das Licht genau richtig fällt und an dem man einfach bleiben möchte.</p>
+        <p>Was mit 20 Sitzplätzen und einem handgeschriebenen Angebot begann, ist heute eines der beliebtesten Cafés in Berlin-Mitte. Das Team ist gewachsen, die Speisekarte vielfältiger geworden — aber die Seele des Cafés ist dieselbe geblieben: echt, herzlich und mit Liebe gemacht.</p>
+        <p>Heute ist Niki's Café weit mehr als ein Ort zum Frühstücken oder Kaffeetrinken. Es ist ein Treffpunkt für Nachbarn, Kreative, Familien und Reisende. Ein Ort, an dem jeder willkommen ist und jeder Gast wie ein alter Bekannter behandelt wird.</p>
+        <div class="pull-quote">
+          <p>„Ich wollte keinen Ort bauen, an dem Menschen schnell Kaffee holen. Ich wollte einen Ort bauen, an dem sie bleiben wollen."</p>
+          <cite>— Niki, Gründerin</cite>
+        </div>
+        <a href="#" class="btn-pink" data-page="page-speisekarte">Zur Speisekarte</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="values-section">
+    <div class="values-section__header fade-in">
+      <h2>Unsere Werte</h2>
+    </div>
+    <div class="values-grid">
+      <div class="value-item fade-in">
+        <span class="value-num">01</span>
+        <h3>Qualität</h3>
+        <p>Wir kompromittieren niemals bei der Qualität unserer Zutaten. Von der Kaffeebohne bis zum Mehl für unsere Backwaren — nur das Beste kommt in unsere Küche und auf eure Teller.</p>
+      </div>
+      <div class="value-item fade-in">
+        <span class="value-num">02</span>
+        <h3>Gemeinschaft</h3>
+        <p>Niki's Café ist ein Teil unserer Nachbarschaft und das bedeutet uns alles. Wir unterstützen lokale Erzeuger, engagieren uns in Berlin-Mitte und freuen uns über jedes Gesicht, das regelmäßig wiederkommt.</p>
+      </div>
+      <div class="value-item fade-in">
+        <span class="value-num">03</span>
+        <h3>Nachhaltigkeit</h3>
+        <p>Wir denken in Kreisläufen: kompostierbare Verpackungen, saisonale Zutaten aus der Region, minimale Lebensmittelverschwendung. Gut für euch und gut für unseren Planeten.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="team-section">
+    <div class="team-section__header fade-in">
+      <span class="section-label">Die Menschen hinter dem Café</span>
+      <h2>Unser Team</h2>
+    </div>
+    <div class="team-grid">
+      <div class="team-card fade-in">
+        <img src="https://placehold.co/280x280/FDE8F0/D4187A?text=NK" alt="Niki Kaufmann">
+        <h3>Niki Kaufmann</h3>
+        <p>Gründerin &amp; Geschäftsführerin</p>
+      </div>
+      <div class="team-card fade-in">
+        <img src="https://placehold.co/280x280/3D2B1A/DDA154?text=MR" alt="Marco Ricci">
+        <h3>Marco Ricci</h3>
+        <p>Chefbarista</p>
+      </div>
+      <div class="team-card fade-in">
+        <img src="https://placehold.co/280x280/FBF6F0/1A1A1A?text=SB" alt="Sara Bergmann">
+        <h3>Sara Bergmann</h3>
+        <p>Chefköchin &amp; Konditorin</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats-section">
+    <div class="stats-grid">
+      <div class="stat-item fade-in">
+        <div class="stat-item__num">5★</div>
+        <div class="stat-item__label">Google-Bewertungen</div>
+      </div>
+      <div class="stat-item fade-in">
+        <div class="stat-item__num">50+</div>
+        <div class="stat-item__label">Kaffeespezialitäten</div>
+      </div>
+      <div class="stat-item fade-in">
+        <div class="stat-item__num">200+</div>
+        <div class="stat-item__label">Treue Stammgäste</div>
+      </div>
+      <div class="stat-item fade-in">
+        <div class="stat-item__num">2019</div>
+        <div class="stat-item__label">Gegründet in Berlin</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-strip">
+    <h2 class="fade-in">Besucht uns in Berlin</h2>
+    <a href="#" class="btn-outline-white fade-in" data-page="page-kontakt">Kontakt &amp; Anfahrt</a>
+  </section>
+
+</div><!-- /page-ueber-uns -->
+
+<!-- ==================== KONTAKT ==================== -->
+<div class="page" id="page-kontakt">
+
+  <section class="kontakt-hero">
+    <div class="kontakt-hero__inner">
+      <span class="script fade-in">Wir freuen uns auf euch</span>
+      <h1 class="fade-in">Kontakt</h1>
+      <p class="fade-in">Fragen, Reservierungen oder einfach Hallo sagen — wir sind für euch da.</p>
+    </div>
+  </section>
+
+  <section class="contact-section">
+    <div class="contact-section__inner">
+      <div class="contact-info fade-in-left">
+        <span class="section-label">So erreicht ihr uns</span>
+        <h3>Immer für euch da</h3>
+        <div class="contact-row">
+          <div class="contact-row__icon">📍</div>
+          <div>
+            <div class="contact-row__label">Adresse</div>
+            <div class="contact-row__val">Musterstraße 42<br>10115 Berlin-Mitte</div>
+          </div>
+        </div>
+        <div class="contact-row">
+          <div class="contact-row__icon">📞</div>
+          <div>
+            <div class="contact-row__label">Telefon</div>
+            <div class="contact-row__val"><a href="tel:+4930123456">+49 30 1234567</a></div>
+          </div>
+        </div>
+        <div class="contact-row">
+          <div class="contact-row__icon">✉️</div>
+          <div>
+            <div class="contact-row__label">E-Mail</div>
+            <div class="contact-row__val"><a href="mailto:info@nikis-cafe.de">info@nikis-cafe.de</a></div>
+          </div>
+        </div>
+        <div class="contact-row">
+          <div class="contact-row__icon">💬</div>
+          <div>
+            <div class="contact-row__label">Social Media</div>
+            <div class="social-links">
+              <a href="#" class="social-link" title="Instagram">📸</a>
+              <a href="#" class="social-link" title="Facebook">📘</a>
+              <a href="#" class="social-link" title="TikTok">🎵</a>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:32px;">
+          <div style="font-size:0.75rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--gray-mid);margin-bottom:12px;">Öffnungszeiten</div>
+          <table class="hours-table">
+            <tbody>
+              <tr><td>Montag</td><td>8:00 – 18:00 Uhr</td></tr>
+              <tr><td>Dienstag</td><td>8:00 – 18:00 Uhr</td></tr>
+              <tr><td>Mittwoch</td><td>8:00 – 18:00 Uhr</td></tr>
+              <tr><td>Donnerstag</td><td>8:00 – 18:00 Uhr</td></tr>
+              <tr><td>Freitag</td><td>8:00 – 18:00 Uhr</td></tr>
+              <tr><td>Samstag</td><td>9:00 – 18:00 Uhr</td></tr>
+              <tr><td>Sonntag</td><td>9:00 – 18:00 Uhr</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="contact-form fade-in-right">
+        <span class="section-label">Schreibt uns</span>
+        <h3>Nachricht senden</h3>
+        <form id="contactForm" novalidate>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="c-name">Name *</label>
+              <input type="text" id="c-name" name="name" placeholder="Euer Name" required minlength="2">
+            </div>
+            <div class="form-group">
+              <label for="c-email">E-Mail *</label>
+              <input type="email" id="c-email" name="email" placeholder="eure@email.de" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="c-betreff">Betreff *</label>
+            <select id="c-betreff" name="betreff" required>
+              <option value="">Bitte wählen…</option>
+              <option value="reservierung">Reservierungsanfrage</option>
+              <option value="feedback">Feedback</option>
+              <option value="kooperation">Kooperation</option>
+              <option value="catering">Catering</option>
+              <option value="sonstiges">Sonstiges</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="c-nachricht">Nachricht *</label>
+            <textarea id="c-nachricht" name="nachricht" placeholder="Eure Nachricht…" required minlength="10"></textarea>
+          </div>
+          <button type="submit" class="btn-pink form-submit">Nachricht senden</button>
+        </form>
+        <div class="success-msg" id="contactSuccess">
+          <h4>Vielen Dank!</h4>
+          <p>Eure Nachricht ist bei uns angekommen. Wir melden uns so schnell wie möglich bei euch.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="map-section">
+    <h2 class="fade-in">Findet uns in Berlin</h2>
+    <div class="map-wrapper fade-in">
+      <img src="https://placehold.co/1200x480/1A1A1A/6B6B6B?text=Karte+Berlin-Mitte" alt="Karte Berlin-Mitte">
+      <div class="map-pin">📍</div>
+    </div>
+    <p class="map-address fade-in">Musterstraße 42, 10115 Berlin-Mitte</p>
+    <a href="https://maps.google.com/?q=Musterstrasse+42+Berlin" target="_blank" rel="noopener" class="map-link fade-in">In Google Maps öffnen ↗</a>
+  </section>
+
+  <section class="res-section" id="reservierung">
+    <div class="res-section__inner">
+      <div class="res-section__header fade-in">
+        <span class="section-label">Tisch reservieren</span>
+        <h2>Reserviert euren Lieblingsplatz</h2>
+        <p>Sichert euch euren Platz im Niki's Café — wir freuen uns auf euch!</p>
+      </div>
+      <div class="res-form-card fade-in">
+        <form id="resForm" novalidate>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="r-name">Name *</label>
+              <input type="text" id="r-name" name="name" placeholder="Euer Name" required minlength="2">
+            </div>
+            <div class="form-group">
+              <label for="r-email">E-Mail *</label>
+              <input type="email" id="r-email" name="email" placeholder="eure@email.de" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="r-datum">Datum *</label>
+              <input type="date" id="r-datum" name="datum" required>
+            </div>
+            <div class="form-group">
+              <label for="r-uhrzeit">Uhrzeit *</label>
+              <select id="r-uhrzeit" name="uhrzeit" required>
+                <option value="">Uhrzeit wählen…</option>
+                <option>08:00</option><option>08:30</option><option>09:00</option><option>09:30</option>
+                <option>10:00</option><option>10:30</option><option>11:00</option><option>11:30</option>
+                <option>12:00</option><option>12:30</option><option>13:00</option><option>13:30</option>
+                <option>14:00</option><option>14:30</option><option>15:00</option><option>15:30</option>
+                <option>16:00</option><option>16:30</option><option>17:00</option><option>17:30</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="r-personen">Anzahl Personen *</label>
+            <select id="r-personen" name="personen" required>
+              <option value="">Personen wählen…</option>
+              <option value="1">1 Person</option>
+              <option value="2">2 Personen</option>
+              <option value="3">3 Personen</option>
+              <option value="4">4 Personen</option>
+              <option value="5">5 Personen</option>
+              <option value="6">6 Personen</option>
+              <option value="7">7 Personen</option>
+              <option value="8">8 Personen</option>
+              <option value="8+">8+ Personen (bitte anrufen)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="r-wuensche">Besondere Wünsche</label>
+            <textarea id="r-wuensche" name="wuensche" placeholder="Allergien, Anlässe, Sitzwünsche…"></textarea>
+          </div>
+          <button type="submit" class="btn-pink form-submit">Reservierung anfragen</button>
+        </form>
+        <div class="success-msg" id="resSuccess">
+          <h4>Reservierung eingegangen!</h4>
+          <p>Wir haben eure Anfrage erhalten und bestätigen euren Tisch so schnell wie möglich per E-Mail.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /page-kontakt -->
+
+<!-- ==================== FOOTER ==================== -->
+<footer class="footer">
+  <div class="footer__grid">
+    <div class="footer__brand">
+      <img src="Brand Assets/Screenshot 2026-03-28 173013.png" alt="Niki's Café Logo">
+      <span class="footer__tagline">Kaffee. Küche. Gemeinschaft.</span>
+      <p class="footer__desc">Niki's Café ist euer Zuhause in Berlin-Mitte. Seit 2019 bringen wir täglich frischen Kaffee, hausgemachte Backwaren und ein Lächeln auf den Tisch.</p>
+      <div class="footer__social">
+        <a href="#" title="Instagram">📸</a>
+        <a href="#" title="Facebook">📘</a>
+        <a href="#" title="TikTok">🎵</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer__col-title">Navigation</div>
+      <div class="footer__links">
+        <a href="#" data-page="page-home">Startseite</a>
+        <a href="#" data-page="page-speisekarte">Speisekarte</a>
+        <a href="#" data-page="page-ueber-uns">Über Uns</a>
+        <a href="#" data-page="page-kontakt">Kontakt</a>
+        <a href="#" data-page="page-kontakt" data-section="reservierung">Tisch reservieren</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer__col-title">Öffnungszeiten</div>
+      <div class="footer__hours-row"><span>Mo – Fr</span><span>8:00 – 18:00</span></div>
+      <div class="footer__hours-row weekend"><span>Sa – So</span><span>9:00 – 18:00</span></div>
+    </div>
+    <div>
+      <div class="footer__col-title">Adresse</div>
+      <div class="footer__addr">
+        Musterstraße 42<br>
+        10115 Berlin-Mitte<br><br>
+        <a href="tel:+4930123456">+49 30 1234567</a><br>
+        <a href="mailto:info@nikis-cafe.de">info@nikis-cafe.de</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer__bar">
+    <span class="footer__copy">© 2026 Niki's Café Berlin. Alle Rechte vorbehalten.</span>
+    <div class="footer__bar-links">
+      <a href="#">Impressum</a>
+      <a href="#">Datenschutz</a>
+      <a href="#">AGB</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// SPA routing
+function navigateTo(pageId, sectionId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const page = document.getElementById(pageId);
+  if (!page) return;
+  page.classList.add('active');
+  window.scrollTo(0, 0);
+  updateNavState(pageId);
+  resetAndObserveAnimations(pageId);
+  if (sectionId) {
+    setTimeout(() => {
+      const el = document.getElementById(sectionId);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }, 150);
+  }
+  history.replaceState(null, '', '#' + pageId.replace('page-', ''));
+}
+
+// Intercept all data-page links
+document.addEventListener('click', e => {
+  const link = e.target.closest('[data-page]');
+  if (link) {
+    e.preventDefault();
+    navigateTo(link.dataset.page, link.dataset.section);
+    mobileMenu.classList.remove('open');
+    hamburger.classList.remove('open');
+  }
+});
+
+function updateNavState(pageId) {
+  const nav = document.getElementById('mainNav');
+  document.querySelectorAll('.nav__links a[data-page]').forEach(a => {
+    a.classList.toggle('active', a.dataset.page === pageId);
+  });
+  if (pageId === 'page-home') {
+    nav.classList.add('on-hero');
+    nav.classList.remove('scrolled');
+  } else {
+    nav.classList.remove('on-hero');
+    nav.classList.add('scrolled');
+  }
+}
+
+// Nav scroll
+window.addEventListener('scroll', () => {
+  const activePage = document.querySelector('.page.active');
+  if (activePage && activePage.id === 'page-home') {
+    const nav = document.getElementById('mainNav');
+    if (window.scrollY > 60) {
+      nav.classList.remove('on-hero');
+      nav.classList.add('scrolled');
+    } else {
+      nav.classList.add('on-hero');
+      nav.classList.remove('scrolled');
+    }
+  }
+});
+
+// Animations
+let observer;
+function resetAndObserveAnimations(pageId) {
+  if (observer) observer.disconnect();
+  observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+  const page = document.getElementById(pageId);
+  page.querySelectorAll('.fade-in, .fade-in-left, .fade-in-right').forEach(el => {
+    el.classList.remove('visible');
+    observer.observe(el);
+  });
+  setTimeout(() => {
+    page.querySelectorAll('.hero .fade-in, .menu-hero .fade-in, .about-hero .fade-in, .kontakt-hero .fade-in').forEach(el => el.classList.add('visible'));
+  }, 80);
+}
+
+// Hamburger
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobileMenu');
+hamburger.addEventListener('click', () => {
+  hamburger.classList.toggle('open');
+  mobileMenu.classList.toggle('open');
+});
+
+// Speisekarte tabs
+function initTabs() {
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      tabBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const target = document.getElementById(btn.dataset.target);
+      if (target) {
+        const navH = 80, tabsH = document.querySelector('.tabs-wrapper')?.offsetHeight || 50;
+        const top = target.getBoundingClientRect().top + window.scrollY - navH - tabsH - 8;
+        window.scrollTo({ top, behavior: 'smooth' });
+      }
+    });
+  });
+  window.addEventListener('scroll', () => {
+    const menuPage = document.getElementById('page-speisekarte');
+    if (menuPage && menuPage.classList.contains('active')) {
+      let current = '';
+      document.querySelectorAll('.menu-section').forEach(s => {
+        if (window.scrollY + 180 >= s.offsetTop) current = s.id;
+      });
+      tabBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.target === current));
+    }
+  });
+}
+
+// Forms
+function initForms() {
+  const cForm = document.getElementById('contactForm');
+  if (cForm) {
+    cForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const ok = [...cForm.querySelectorAll('[required]')].every(f => {
+        if (f.type === 'email') return f.value.includes('@') && f.value.includes('.');
+        if (f.tagName === 'SELECT') return f.value !== '';
+        return f.value.trim().length >= (f.minLength || 1);
+      });
+      if (ok) { cForm.style.display = 'none'; document.getElementById('contactSuccess').classList.add('show'); }
+      else cForm.querySelectorAll('[required]').forEach(f => f.reportValidity());
+    });
+  }
+  const rForm = document.getElementById('resForm');
+  if (rForm) {
+    const d = document.getElementById('r-datum');
+    if (d) { const t = new Date(); t.setDate(t.getDate() + 1); d.min = t.toISOString().split('T')[0]; }
+    rForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const ok = [...rForm.querySelectorAll('[required]')].every(f => {
+        if (f.type === 'email') return f.value.includes('@');
+        if (f.tagName === 'SELECT' || f.type === 'date') return f.value !== '';
+        return f.value.trim().length >= (f.minLength || 1);
+      });
+      if (ok) { rForm.style.display = 'none'; document.getElementById('resSuccess').classList.add('show'); }
+      else rForm.querySelectorAll('[required]').forEach(f => f.reportValidity());
+    });
+  }
+}
+
+// Today highlight
+function highlightToday() {
+  const days = ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+  const today = days[new Date().getDay()];
+  document.querySelectorAll('.hours-table tr').forEach(row => {
+    row.classList.toggle('today', row.cells[0]?.textContent.trim() === today);
+  });
+}
+
+// Init
+initTabs();
+initForms();
+highlightToday();
+resetAndObserveAnimations('page-home');
+document.querySelectorAll('.footer .fade-in').forEach(el => { if (observer) observer.observe(el); });
+
+// Handle hash on load
+const hash = location.hash.replace('#', '');
+if (hash && document.getElementById('page-' + hash)) {
+  navigateTo('page-' + hash);
+}
+</script>
+</body>
+</html>
